@@ -1,0 +1,56 @@
+'use client';
+
+import { useState } from "react";
+
+export default function Home() {
+  const [ticketId, setTicketId] = useState("");
+  const [response, setResponse] = useState("");
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const res = await fetch(
+        (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000") + "/api",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ticket_id: ticketId }),
+        }
+      );
+      const data = await res.json();
+      setResponse(JSON.stringify(data));
+    } catch (err) {
+      setResponse("Error: " + (err as Error).message);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-8">
+      <main className="w-full max-w-md">
+        <h1 className="text-2xl font-bold mb-6 text-center">Ticket Lookup</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <input
+              type="text"
+              value={ticketId}
+              onChange={(e) => setTicketId(e.target.value)}
+              placeholder="Enter ticket ID..."
+              className="w-full p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <button 
+            type="submit" 
+            className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600 transition-colors"
+          >
+            Submit
+          </button>
+        </form>
+        {response && (
+          <div className="mt-4 p-4 bg-gray-100 rounded">
+            <pre className="whitespace-pre-wrap">{response}</pre>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
